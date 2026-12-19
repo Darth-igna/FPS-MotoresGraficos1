@@ -1,46 +1,93 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-[RequireComponent(typeof(NavMeshAgent))]
+public enum EnemyState { Chasing, Dead }
+
 public class Enemy : MonoBehaviour
 {
+    public static int AliveCount;
+
+    [SerializeField] private int maxHealth = 30;
+    [SerializeField] private float speed = 3.5f;
+    [SerializeField] private int points = 10;
     [SerializeField] private Animator animator;
-    [SerializeField] private float deathDelay = 2.5f;
+    [SerializeField] private GameObject[] drops;
+    [SerializeField] private float dropChance = 0.4f;
 
     private NavMeshAgent agent;
-    private EnemyFollow follow;
-    private GameController gameController;
+    private Transform player;
+    private int health;
+    private EnemyState state = EnemyState.Chasing;
 
-    public bool IsDead { get; private set; }
-
-    private void Awake()
+    void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
-        follow = GetComponent<EnemyFollow>();
-        gameController = FindFirstObjectByType<GameController>();
+        agent.speed = speed;
+        health = maxHealth;
+        AliveCount++;
     }
-    public void Die()
+
+    void Start()
     {
-        if (IsDead)
+        player = GameObject.FindGameObjectWithTag("Player").transform;
+    }
+
+    void Update()
+    {
+        switch (state)
+        {
+            case EnemyState.Chasing:
+                if (agent.isOnNavMesh)
+                    agent.SetDestination(player.position);
+                break;
+
+            case EnemyState.Dead:
+                break;
+        }
+    }
+
+    public bool IsDead()
+    {
+        return state == EnemyState.Dead;
+    }
+
+    public void AddSpeed(float extra)
+    {
+        agent.speed += extra;
+    }
+
+    public void TakeDamage(int amount)
+    {
+        if (state == EnemyState.Dead)
             return;
 
-        IsDead = true;
+        health -= amount;
 
-        if (follow != null)
-            follow.enabled = false;
+        if (health <= 0)
+            Die();
+    }
 
-        if (agent != null && agent.enabled && agent.isOnNavMesh)
-        {
-            agent.isStopped = true;
-            agent.ResetPath();
-        }
+    void Die()
+    {
+        state = EnemyState.Dead;
+        AliveCount--;
+        agent.enabled = false;
 
         if (animator != null)
             animator.SetTrigger("Die");
 
-        if (gameController != null)
-            gameController.EnemyDefeated();
+        GameController.Instance.AddKill(points);
+        Drop();
 
-        Destroy(gameObject, deathDelay);
+        Destroy(gameObject, 4f);
+    }
+
+    void Drop()
+    {
+        if (drops.Length == 0 || Random.value > dropChance)
+            return;
+
+        GameObject item = drops[Random.Range(0, drops.Length)];
+        Instantiate(item, transform.position + Vector3.up * 0.5f, Quaternion.identity);
     }
 }

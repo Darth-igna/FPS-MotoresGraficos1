@@ -2,21 +2,27 @@ using UnityEngine;
 
 public class EnemyContact : MonoBehaviour
 {
-    private Enemy enemy;
-    private GameController gameController;
+    [SerializeField] private int damage = 10;
+    [SerializeField] private float cooldown = 1f;
 
-    private void Awake()
+    private Enemy enemy;
+    private float nextHit;
+
+    void Start()
     {
         enemy = GetComponentInParent<Enemy>();
-        gameController = FindFirstObjectByType<GameController>();
+        GetComponent<Rigidbody>().sleepThreshold = 0f;
     }
 
-    private void OnTriggerEnter(Collider other)
+    void OnTriggerStay(Collider other)
     {
-        if (enemy == null || enemy.IsDead || gameController == null)
+        if (enemy.IsDead() || !other.CompareTag("Player"))
             return;
 
-        if (other.CompareTag("Player"))
-            gameController.PlayerDefeated();
+        if (Time.time < nextHit)
+            return;
+
+        other.GetComponentInParent<PlayerHealth>().TakeDamage(damage);
+        nextHit = Time.time + cooldown;
     }
 }
