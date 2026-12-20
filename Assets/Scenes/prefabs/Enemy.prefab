@@ -94,6 +94,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dff01238b849b134b904372a8a7fe78a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyContact
+  damage: 10
+  cooldown: 1
 --- !u!1 &6736470944787413265
 GameObject:
   m_ObjectHideFlags: 0
@@ -246,8 +248,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 536f95d3b6ce0954c80dc08498074daa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
+  maxHealth: 30
+  speed: 3.5
+  points: 10
   animator: {fileID: 6932010038178937438}
-  deathDelay: 4
+  drops:
+  - {fileID: 1000247757105476866, guid: b70aef6e8c8fe7a438342d989a107ece, type: 3}
+  - {fileID: 1160953947437782185, guid: 7aeceb1b77d701840aeeae8901452056, type: 3}
+  - {fileID: 647208388645454767, guid: c274dc3409ec6714994dd7236d45eb91, type: 3}
+  dropChance: 0.4
 --- !u!1001 &3556128256943474639
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -256,6 +265,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4244217241685263981}
     m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 4b17cf1d121129048baaf76fd4766ed9, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4b17cf1d121129048baaf76fd4766ed9, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4b17cf1d121129048baaf76fd4766ed9, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4b17cf1d121129048baaf76fd4766ed9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.055
