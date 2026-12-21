@@ -18,12 +18,15 @@ public class Weapon
     public float nextFireTime = 0f;
 }
 
+
 public class WeaponSystem : MonoBehaviour
 {
     [SerializeField] private Rigidbody projectilePrefab;
     [SerializeField] private Transform[] muzzles;
     [SerializeField] private TMP_Text ammoText;
     [SerializeField] private float projectileForce = 20f;
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip[] shotSounds;
 
     private Weapon[] weapons;
     private int current = 0;
@@ -59,7 +62,7 @@ public class WeaponSystem : MonoBehaviour
         Shoot();
     }
 
-    // ---------- Cambio de arma (Input System) ----------
+    //Cambio de arma (Input System)
     void ChangeWeapon()
     {
         Keyboard keyboard = Keyboard.current;
@@ -98,7 +101,7 @@ public class WeaponSystem : MonoBehaviour
         }
     }
 
-    // ---------- Disparo ----------
+    //Disparo
     void Shoot()
     {
         Weapon w = weapons[current];
@@ -112,6 +115,10 @@ public class WeaponSystem : MonoBehaviour
 
         w.ammo--;
         w.nextFireTime = Time.time + 1f / w.fireRate;
+        if (audioSource != null && current < shotSounds.Length && shotSounds[current] != null)
+            audioSource.PlayOneShot(shotSounds[current]);
+        else
+            Debug.Log("Falta el sonido del arma " + current);
 
         if (w.useProjectile)
             ShootProjectile(w);
@@ -151,7 +158,7 @@ public class WeaponSystem : MonoBehaviour
         }
     }
 
-    // ---------- Lo llaman los Pickups ----------
+    //Lo llaman los Pickups
     public void GiveWeapon(int index, int amount)
     {
         Weapon w = weapons[index];

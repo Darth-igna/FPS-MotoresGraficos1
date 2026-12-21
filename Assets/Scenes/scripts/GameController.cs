@@ -9,6 +9,9 @@ public class GameController : MonoBehaviour
 {
     public static GameController Instance;
 
+    // si es true, al recargar la escena el juego empieza directo
+    private static bool autoStart;
+
     [SerializeField] private GameObject menuPanel;
     [SerializeField] private GameObject endPanel;
 
@@ -40,7 +43,16 @@ public class GameController : MonoBehaviour
 
         endPanel.SetActive(false);
         UpdateTexts();
-        SetState(GameState.Menu);
+
+        if (autoStart)
+        {
+            autoStart = false;
+            StartGame();
+        }
+        else
+        {
+            SetState(GameState.Menu);
+        }
     }
 
     void Update()
@@ -59,7 +71,7 @@ public class GameController : MonoBehaviour
         return state == GameState.Preparing || state == GameState.WaveActive;
     }
 
-    // Máquina de estados 
+    //  Máquina de estados 
     public void SetState(GameState newState)
     {
         // cuando el juego terminó, el estado ya no cambia
@@ -106,9 +118,16 @@ public class GameController : MonoBehaviour
             SetState(GameState.Defeat);
     }
 
-    //Botones del menú
+    //  Botones 
     public void StartGame()
     {
+        // si se toca JUGAR después de terminar, se reinicia la partida
+        if (state == GameState.Victory || state == GameState.Defeat)
+        {
+            RestartGame();
+            return;
+        }
+
         if (state != GameState.Menu)
             return;
 
@@ -118,6 +137,7 @@ public class GameController : MonoBehaviour
 
     public void RestartGame()
     {
+        autoStart = true;
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
@@ -127,7 +147,7 @@ public class GameController : MonoBehaviour
         Application.Quit();
     }
 
-    //Puntaje 
+    // Puntaje
     public void AddKill(int points)
     {
         if (!IsPlaying()) return;
@@ -152,7 +172,7 @@ public class GameController : MonoBehaviour
         coinsText.text = "Monedas: " + coins;
     }
 
-    //PlayerPrefs 
+    //  PlayerPrefs 
     void SaveData()
     {
         if (score > PlayerPrefs.GetInt("HighScore", 0))
@@ -165,6 +185,9 @@ public class GameController : MonoBehaviour
 
     void ShowEndPanel()
     {
+        menuPanel.SetActive(false);
+        endPanel.SetActive(true);
+
         if (state == GameState.Victory)
         {
             resultText.text = "VICTORIA";
@@ -181,7 +204,6 @@ public class GameController : MonoBehaviour
                        + "\nBajas: " + kills
                        + "\nMonedas: " + coins;
 
-        endPanel.SetActive(true);
         Time.timeScale = 0f;
     }
 }

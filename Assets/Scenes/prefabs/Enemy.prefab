@@ -257,6 +257,7 @@ MonoBehaviour:
   - {fileID: 1160953947437782185, guid: 7aeceb1b77d701840aeeae8901452056, type: 3}
   - {fileID: 647208388645454767, guid: c274dc3409ec6714994dd7236d45eb91, type: 3}
   dropChance: 0.4
+  hitEffect: {fileID: 5820697811283735478, guid: 23d0d53f57c23ac449961d9d885f535e, type: 3}
 --- !u!1001 &3556128256943474639
 PrefabInstance:
   m_ObjectHideFlags: 0

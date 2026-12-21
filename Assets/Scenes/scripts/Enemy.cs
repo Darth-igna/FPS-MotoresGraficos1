@@ -13,6 +13,7 @@ public class Enemy : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private GameObject[] drops;
     [SerializeField] private float dropChance = 0.4f;
+    [SerializeField] private GameObject hitEffect;
 
     private NavMeshAgent agent;
     private Transform player;
@@ -62,6 +63,9 @@ public class Enemy : MonoBehaviour
             return;
 
         health -= amount;
+
+        if (hitEffect != null)
+            Instantiate(hitEffect, transform.position + Vector3.up, Quaternion.identity);
 
         if (health <= 0)
             Die();
